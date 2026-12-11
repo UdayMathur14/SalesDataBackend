@@ -3,7 +3,6 @@ using System.ComponentModel.DataAnnotations;
 namespace SalesData.Api.Contracts;
 
 public sealed record CustomerRequest(
-    [Required, MaxLength(50)] string CustomerCode,
     [Required, MaxLength(100)] string CompanyName,
     [Required, EmailAddress, MaxLength(100)] string CustomerEmail,
     [Required, MaxLength(100)] string ContactPerson,
@@ -18,7 +17,7 @@ public sealed record CustomerRequest(
     [Required, MaxLength(100)] string Actor);
 
 public sealed record CustomerResponse(
-    int Id, string? CustomerCode, string CompanyName, string CustomerEmail,
+    int Id, string CompanyName, string CustomerEmail,
     string? EmailDomain, string ContactPerson, string? CustomerContactNumber1,
     string? CustomerContactNumber2, string? CustomerContactNumber3,
     string CountryCode, string Country, string? State, string? City,
@@ -30,5 +29,12 @@ public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSi
     public int TotalPages => (int)Math.Ceiling(TotalCount / (double)PageSize);
 }
 
-public sealed record ImportError(int ExcelRow, string CompanyName, string CustomerEmail, string? CustomerNumber, string ErrorMessage);
+public sealed record ImportError(
+    int ExcelRow,
+    string CompanyName,
+    string CustomerEmail,
+    string? CustomerNumber,
+    string ErrorMessage,
+    string? Field = null,
+    string? InvalidValue = null);
 public sealed record ImportResult(int InsertedCount, int RejectedCount, IReadOnlyList<ImportError> RejectedRecords);

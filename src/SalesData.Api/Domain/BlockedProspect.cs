@@ -3,7 +3,6 @@ namespace SalesData.Api.Domain;
 public sealed class BlockedProspect
 {
     public int Id { get; set; }
-    public string? CustomerCode { get; set; }
     public string? CompanyName { get; set; }
     public string? ContactPerson { get; set; }
     public string? CustomerContactNumber1 { get; set; }

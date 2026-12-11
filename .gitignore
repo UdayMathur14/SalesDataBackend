@@ -1,6 +1,10 @@
 bin/
 obj/
 .vs/
+.tmp/
+tmp/
+output/
+outputs/
 *.user
 *.suo
 appsettings.Local.json

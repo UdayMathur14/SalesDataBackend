@@ -3,7 +3,6 @@ namespace SalesData.Api.Domain;
 public sealed class Customer
 {
     public int Id { get; set; }
-    public string? CustomerCode { get; set; }
     public string CompanyName { get; set; } = null!;
     public string CustomerEmail { get; set; } = null!;
     public string? EmailDomain { get; set; }

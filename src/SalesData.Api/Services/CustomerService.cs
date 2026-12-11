@@ -38,8 +38,7 @@ public sealed class CustomerService(AppDbContext db) : ICustomerService
             query = query.Where(x =>
                 x.CompanyName.ToUpper().Contains(term) ||
                 x.CustomerEmail.ToUpper().Contains(term) ||
-                x.ContactPerson.ToUpper().Contains(term) ||
-                (x.CustomerCode != null && x.CustomerCode.ToUpper().Contains(term)));
+                x.ContactPerson.ToUpper().Contains(term));
         }
 
         if (!string.IsNullOrWhiteSpace(companyName))
@@ -88,11 +87,11 @@ public sealed class CustomerService(AppDbContext db) : ICustomerService
         var normalized = Normalize(request);
         Validate(normalized);
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
-        await EnsureUniqueAsync(normalized.CustomerCode, normalized.CustomerEmail, normalized.CompanyName, null, ct);
+        await EnsureUniqueAsync(normalized.CustomerEmail, normalized.CompanyName, null, ct);
         var now = DateTime.UtcNow;
         var customer = new Customer
         {
-            CustomerCode = normalized.CustomerCode, CompanyName = normalized.CompanyName,
+            CompanyName = normalized.CompanyName,
             CustomerEmail = normalized.CustomerEmail, EmailDomain = GetDomain(normalized.CustomerEmail),
             ContactPerson = normalized.ContactPerson, CustomerContactNumber1 = normalized.CustomerContactNumber1,
             CustomerContactNumber2 = normalized.CustomerContactNumber2, CustomerContactNumber3 = normalized.CustomerContactNumber3,
@@ -113,8 +112,8 @@ public sealed class CustomerService(AppDbContext db) : ICustomerService
         var normalized = Normalize(request);
         Validate(normalized);
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
-        await EnsureUniqueAsync(normalized.CustomerCode, normalized.CustomerEmail, normalized.CompanyName, id, ct);
-        customer.CustomerCode = normalized.CustomerCode; customer.CompanyName = normalized.CompanyName;
+        await EnsureUniqueAsync(normalized.CustomerEmail, normalized.CompanyName, id, ct);
+        customer.CompanyName = normalized.CompanyName;
         customer.CustomerEmail = normalized.CustomerEmail; customer.EmailDomain = GetDomain(normalized.CustomerEmail);
         customer.ContactPerson = normalized.ContactPerson; customer.CustomerContactNumber1 = normalized.CustomerContactNumber1;
         customer.CustomerContactNumber2 = normalized.CustomerContactNumber2; customer.CustomerContactNumber3 = normalized.CustomerContactNumber3;
@@ -137,12 +136,23 @@ public sealed class CustomerService(AppDbContext db) : ICustomerService
 
     public async Task<ImportResult> ImportAsync(Stream excel, string actor, CancellationToken ct)
     {
-        using var workbook = new XLWorkbook(excel);
-        var sheet = workbook.Worksheet(1);
+        using var workbook = OpenImportWorkbook(excel);
+        IXLWorksheet sheet;
+        try
+        {
+            sheet = workbook.Worksheet(1);
+        }
+        catch (Exception ex)
+        {
+            throw new CustomerImportFileException("The Excel workbook does not contain a readable worksheet.", ex);
+        }
+
         var lastRow = sheet.LastRowUsed()?.RowNumber() ?? 0;
         var errors = new List<ImportError>();
         var candidates = new List<Customer>();
-        if (lastRow < 3) return new ImportResult(0, 1, [new(0, "", "", null, "Excel file has no data rows; data must start at row 3.")]);
+        if (lastRow < 3)
+            return new ImportResult(0, 1,
+                [new(0, "", "", null, "No customer data found. Keep row 1 as headers, row 2 as the example, and enter data from row 3.", "Customer data", "No rows from row 3 onward")]);
 
         var columnMap = BuildImportColumnMap(sheet);
         var missingHeaders = CustomerImportHeaders
@@ -150,7 +160,7 @@ public sealed class CustomerService(AppDbContext db) : ICustomerService
             .ToArray();
         if (missingHeaders.Length > 0)
             return new ImportResult(0, 1,
-                [new(1, "", "", null, $"Customer template columns do not match. Missing: {string.Join(", ", missingHeaders)}.")]);
+                [new(1, "", "", null, $"Template columns do not match. Missing column(s): {string.Join(", ", missingHeaders)}. Download and use the latest Customer Master template.", "Template columns", string.Join(", ", missingHeaders))]);
 
         string Cell(int row, string header) =>
             sheet.Cell(row, columnMap[NormalizeHeader(header)]).GetString().Trim();
@@ -175,48 +185,69 @@ public sealed class CustomerService(AppDbContext db) : ICustomerService
                 .All(string.IsNullOrWhiteSpace))
                 continue;
 
-            string? error = string.IsNullOrWhiteSpace(company) || string.IsNullOrWhiteSpace(contact) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(countryCode) || string.IsNullOrWhiteSpace(country) || string.IsNullOrWhiteSpace(category) ? "Missing mandatory fields"
-                : !IsValidEmail(email) ? "Invalid email format"
-                : new[] { phone1, phone2, phone3 }.Any(x => !IsValidPhone(x)) ? "Phone numbers can contain digits only"
-                : !ValidCustomerCategories.Contains(category) ? "Category does not exist. Allowed categories: CORPORATE, LAWFIRM, LAW FIRM, UNIVERSITY, PCT, INDIVIDUAL, MSME"
-                : ValidateImportLengths(company, contact, phone1, email, countryCode, country, phone2, phone3, state, city);
-            if (error is not null) { errors.Add(new(row, company, email, phone1, error)); continue; }
+            var rowErrors = ValidateImportRow(company, contact, phone1, email, countryCode, country, phone2, phone3, state, city, category);
+            if (rowErrors.Count > 0)
+            {
+                errors.AddRange(rowErrors.Select(issue =>
+                    new ImportError(row, company, email, NullIfEmpty(phone1), issue.Message, issue.Field, issue.InvalidValue)));
+                continue;
+            }
 
             validRows.Add(new(row, company, contact, phone1, email, countryCode, country, phone2, phone3, state, city, category));
         }
 
         if (validRows.Count == 0)
-            return new ImportResult(0, errors.Count, errors);
+            return new ImportResult(0, CountRejectedRows(errors), errors);
 
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var commonDomains = (await db.CommonDomains.AsNoTracking().Select(x => x.DomainName.ToLower()).ToListAsync(ct)).ToHashSet();
         var existingCustomers = await db.Customers.AsNoTracking().Select(x => new { x.CustomerEmail, x.CompanyName }).ToListAsync(ct);
         var existingProspects = await db.CleanProspects.AsNoTracking().Select(x => new { x.CustomerEmail, x.CompanyName }).ToListAsync(ct);
-        var emails = existingCustomers.Select(x => x.CustomerEmail.Trim().ToLowerInvariant())
-            .Concat(existingProspects
-                .Where(x => !string.IsNullOrWhiteSpace(x.CustomerEmail))
-                .Select(x => x.CustomerEmail!.Trim().ToLowerInvariant()))
+        var customerEmails = existingCustomers
+            .Select(x => x.CustomerEmail.Trim().ToLowerInvariant())
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var companies = existingCustomers.Select(x => NormalizeCompanyName(x.CompanyName))
-            .Concat(existingProspects
-                .Where(x => !string.IsNullOrWhiteSpace(x.CompanyName))
-                .Select(x => NormalizeCompanyName(x.CompanyName!)))
+        var customerCompanies = existingCustomers
+            .Select(x => NormalizeCompanyName(x.CompanyName))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var prospectEmails = existingProspects
+            .Where(x => !string.IsNullOrWhiteSpace(x.CustomerEmail))
+            .Select(x => x.CustomerEmail!.Trim().ToLowerInvariant())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var prospectCompanies = existingProspects
+            .Where(x => !string.IsNullOrWhiteSpace(x.CompanyName))
+            .Select(x => NormalizeCompanyName(x.CompanyName!))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var acceptedEmailRows = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var acceptedCompanyRows = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         var actorName = actor.Trim();
         var now = DateTime.UtcNow;
 
         foreach (var row in validRows)
         {
-            if (emails.Contains(row.Email) || companies.Contains(row.Company))
+            var duplicateErrors = new List<ImportValidationIssue>();
+            if (customerEmails.Contains(row.Email))
+                duplicateErrors.Add(new("Email", row.Email, $"Email '{row.Email}' already exists in Customer Master"));
+            if (customerCompanies.Contains(row.Company))
+                duplicateErrors.Add(new("CompanyName", row.Company, $"Company '{row.Company}' already exists in Customer Master"));
+            if (prospectEmails.Contains(row.Email))
+                duplicateErrors.Add(new("Email", row.Email, $"Email '{row.Email}' already exists in Sales Clean Prospects"));
+            if (prospectCompanies.Contains(row.Company))
+                duplicateErrors.Add(new("CompanyName", row.Company, $"Company '{row.Company}' already exists in Sales Clean Prospects"));
+            if (acceptedEmailRows.TryGetValue(row.Email, out var emailRow))
+                duplicateErrors.Add(new("Email", row.Email, $"Duplicate email in this Excel file; first accepted at row {emailRow}"));
+            if (acceptedCompanyRows.TryGetValue(row.Company, out var companyRow))
+                duplicateErrors.Add(new("CompanyName", row.Company, $"Duplicate company in this Excel file; first accepted at row {companyRow}"));
+
+            if (duplicateErrors.Count > 0)
             {
-                errors.Add(new(row.ExcelRow, row.Company, row.Email, row.Phone1, "Duplicate record found"));
+                errors.AddRange(duplicateErrors.Select(issue =>
+                    new ImportError(row.ExcelRow, row.Company, row.Email, NullIfEmpty(row.Phone1), issue.Message, issue.Field, issue.InvalidValue)));
                 continue;
             }
 
             var domain = GetDomain(row.Email);
             candidates.Add(new Customer
             {
-                CustomerCode = $"CUST-{Guid.NewGuid():N}"[..17].ToUpperInvariant(),
                 CompanyName = row.Company,
                 CustomerEmail = row.Email,
                 EmailDomain = commonDomains.Contains(domain) ? "-" : domain,
@@ -234,13 +265,13 @@ public sealed class CustomerService(AppDbContext db) : ICustomerService
                 ModifiedBy = actorName,
                 ModifiedOn = now
             });
-            emails.Add(row.Email);
-            companies.Add(row.Company);
+            acceptedEmailRows.Add(row.Email, row.ExcelRow);
+            acceptedCompanyRows.Add(row.Company, row.ExcelRow);
         }
 
         if (candidates.Count > 0) { db.Customers.AddRange(candidates); await SaveChangesAsync(ct); }
         await transaction.CommitAsync(ct);
-        return new ImportResult(candidates.Count, errors.Count, errors);
+        return new ImportResult(candidates.Count, CountRejectedRows(errors), errors);
     }
 
     public byte[] BuildTemplate()
@@ -343,29 +374,28 @@ public sealed class CustomerService(AppDbContext db) : ICustomerService
         var result = await SearchAsync(null, companyName, email, category, country, true, 1, 200, ct);
         using var workbook = new XLWorkbook();
         var sheet = workbook.Worksheets.Add("Customer Master");
-        string[] headers = ["Customer Code", "Company Name", "Contact Person", "Email", "Country Code", "Contact No. 1", "Contact No. 2", "Contact No. 3", "Country", "State", "City", "Category", "Created By", "Created On"];
+        string[] headers = ["Company Name", "Contact Person", "Email", "Country Code", "Contact No. 1", "Contact No. 2", "Contact No. 3", "Country", "State", "City", "Category", "Created By", "Created On"];
         for (var col = 1; col <= headers.Length; col++) sheet.Cell(1, col).Value = headers[col - 1];
 
         var row = 2;
         foreach (var customer in result.Items)
         {
-            sheet.Cell(row, 1).Value = customer.CustomerCode ?? "";
-            sheet.Cell(row, 2).Value = customer.CompanyName;
-            sheet.Cell(row, 3).Value = customer.ContactPerson;
-            sheet.Cell(row, 4).Value = customer.CustomerEmail;
-            sheet.Cell(row, 5).Value = customer.CountryCode;
-            sheet.Cell(row, 6).Value = customer.CustomerContactNumber1 ?? "";
-            sheet.Cell(row, 7).Value = customer.CustomerContactNumber2 ?? "";
-            sheet.Cell(row, 8).Value = customer.CustomerContactNumber3 ?? "";
-            sheet.Cell(row, 9).Value = customer.Country;
-            sheet.Cell(row, 10).Value = customer.State ?? "";
-            sheet.Cell(row, 11).Value = customer.City ?? "";
-            sheet.Cell(row, 12).Value = customer.Category ?? "";
-            sheet.Cell(row, 13).Value = customer.CreatedBy ?? "";
+            sheet.Cell(row, 1).Value = customer.CompanyName;
+            sheet.Cell(row, 2).Value = customer.ContactPerson;
+            sheet.Cell(row, 3).Value = customer.CustomerEmail;
+            sheet.Cell(row, 4).Value = customer.CountryCode;
+            sheet.Cell(row, 5).Value = customer.CustomerContactNumber1 ?? "";
+            sheet.Cell(row, 6).Value = customer.CustomerContactNumber2 ?? "";
+            sheet.Cell(row, 7).Value = customer.CustomerContactNumber3 ?? "";
+            sheet.Cell(row, 8).Value = customer.Country;
+            sheet.Cell(row, 9).Value = customer.State ?? "";
+            sheet.Cell(row, 10).Value = customer.City ?? "";
+            sheet.Cell(row, 11).Value = customer.Category ?? "";
+            sheet.Cell(row, 12).Value = customer.CreatedBy ?? "";
             if (customer.CreatedOn.HasValue)
             {
-                sheet.Cell(row, 14).Value = customer.CreatedOn.Value;
-                sheet.Cell(row, 14).Style.DateFormat.Format = "dd-MM-yyyy";
+                sheet.Cell(row, 13).Value = customer.CreatedOn.Value;
+                sheet.Cell(row, 13).Style.DateFormat.Format = "dd-MM-yyyy";
             }
             row++;
         }
@@ -393,16 +423,15 @@ public sealed class CustomerService(AppDbContext db) : ICustomerService
             sheet.Row(dataRow).Height = 23;
         }
 
-        sheet.Column(1).Width = 20;
-        sheet.Column(2).Width = 34;
-        sheet.Column(3).Width = 25;
-        sheet.Column(4).Width = 34;
-        sheet.Column(5).Width = 14;
-        sheet.Columns(6, 8).Width = 18;
-        sheet.Columns(9, 12).Width = 18;
-        sheet.Column(13).Width = 22;
-        sheet.Column(14).Width = 16;
-        if (lastRow >= 2) sheet.Range(2, 5, lastRow, 8).Style.NumberFormat.Format = "@";
+        sheet.Column(1).Width = 34;
+        sheet.Column(2).Width = 25;
+        sheet.Column(3).Width = 34;
+        sheet.Column(4).Width = 14;
+        sheet.Columns(5, 7).Width = 18;
+        sheet.Columns(8, 11).Width = 18;
+        sheet.Column(12).Width = 22;
+        sheet.Column(13).Width = 16;
+        if (lastRow >= 2) sheet.Range(2, 4, lastRow, 7).Style.NumberFormat.Format = "@";
         sheet.SheetView.FreezeRows(1);
         sheet.Range(1, 1, lastRow, headers.Length).SetAutoFilter();
         sheet.TabColor = navy;
@@ -412,11 +441,10 @@ public sealed class CustomerService(AppDbContext db) : ICustomerService
         return output.ToArray();
     }
 
-    private async Task EnsureUniqueAsync(string customerCode, string email, string company, int? excludedId, CancellationToken ct)
+    private async Task EnsureUniqueAsync(string email, string company, int? excludedId, CancellationToken ct)
     {
         var customerExists = await db.Customers.AnyAsync(x => x.Id != excludedId &&
-            (x.CustomerCode == customerCode ||
-             x.CustomerEmail.ToLower() == email ||
+            (x.CustomerEmail.ToLower() == email ||
              x.CompanyName.Trim().ToUpper()
                  .Replace("  ", " ").Replace("  ", " ").Replace("  ", " ").Replace("  ", " ") == company), ct);
         var prospectExists = await db.CleanProspects.AnyAsync(x =>
@@ -424,13 +452,13 @@ public sealed class CustomerService(AppDbContext db) : ICustomerService
             (x.CompanyName != null && x.CompanyName.Trim().ToUpper()
                 .Replace("  ", " ").Replace("  ", " ").Replace("  ", " ").Replace("  ", " ") == company), ct);
         if (customerExists || prospectExists)
-            throw new CustomerConflictException("Customer code, email, or company already exists in customer/prospect data.");
+            throw new CustomerConflictException("Customer email or company already exists in customer/prospect data.");
     }
 
-    private static CustomerRequest Normalize(CustomerRequest x) => x with { CustomerCode = x.CustomerCode.Trim().ToUpperInvariant(), CompanyName = NormalizeCompanyName(x.CompanyName), CustomerEmail = x.CustomerEmail.Trim().ToLowerInvariant(), ContactPerson = x.ContactPerson.Trim(), CountryCode = x.CountryCode.Trim(), Country = x.Country.Trim().ToUpperInvariant(), State = NullIfEmpty(x.State)?.ToUpperInvariant(), City = NullIfEmpty(x.City)?.ToUpperInvariant(), Category = x.Category.Trim().ToUpperInvariant(), Actor = x.Actor.Trim(), CustomerContactNumber1 = NullIfEmpty(x.CustomerContactNumber1), CustomerContactNumber2 = NullIfEmpty(x.CustomerContactNumber2), CustomerContactNumber3 = NullIfEmpty(x.CustomerContactNumber3) };
+    private static CustomerRequest Normalize(CustomerRequest x) => x with { CompanyName = NormalizeCompanyName(x.CompanyName), CustomerEmail = x.CustomerEmail.Trim().ToLowerInvariant(), ContactPerson = x.ContactPerson.Trim(), CountryCode = x.CountryCode.Trim(), Country = x.Country.Trim().ToUpperInvariant(), State = NullIfEmpty(x.State)?.ToUpperInvariant(), City = NullIfEmpty(x.City)?.ToUpperInvariant(), Category = x.Category.Trim().ToUpperInvariant(), Actor = x.Actor.Trim(), CustomerContactNumber1 = NullIfEmpty(x.CustomerContactNumber1), CustomerContactNumber2 = NullIfEmpty(x.CustomerContactNumber2), CustomerContactNumber3 = NullIfEmpty(x.CustomerContactNumber3) };
     private static void Validate(CustomerRequest x)
     {
-        if (new[] { x.CustomerCode, x.CompanyName, x.CustomerEmail, x.ContactPerson, x.CountryCode, x.Country, x.Category, x.Actor }.Any(string.IsNullOrWhiteSpace))
+        if (new[] { x.CompanyName, x.CustomerEmail, x.ContactPerson, x.CountryCode, x.Country, x.Category, x.Actor }.Any(string.IsNullOrWhiteSpace))
             throw new CustomerValidationException("All mandatory customer fields are required.");
         if (!IsValidEmail(x.CustomerEmail))
             throw new CustomerValidationException("Customer email format is invalid.");
@@ -438,20 +466,83 @@ public sealed class CustomerService(AppDbContext db) : ICustomerService
             throw new CustomerValidationException("Phone numbers can contain digits only.");
         if (!ValidCustomerCategories.Contains(x.Category))
             throw new CustomerValidationException("Category does not exist. Allowed categories: CORPORATE, LAWFIRM, LAW FIRM, UNIVERSITY, PCT, INDIVIDUAL, MSME.");
-        if (x.CustomerCode.Length > 50 || x.CompanyName.Length > 100 || x.CustomerEmail.Length > 100 ||
+        if (x.CompanyName.Length > 100 || x.CustomerEmail.Length > 100 ||
             x.ContactPerson.Length > 100 || x.CountryCode.Length > 10 || x.Country.Length > 50 ||
             (x.State?.Length ?? 0) > 50 || (x.City?.Length ?? 0) > 50 || x.Category.Length > 50 ||
             x.Actor.Length > 100 || new[] { x.CustomerContactNumber1, x.CustomerContactNumber2, x.CustomerContactNumber3 }.Any(value => (value?.Length ?? 0) > 30))
             throw new CustomerValidationException("One or more customer fields exceed the allowed length.");
     }
-    private static string? ValidateImportLengths(
+    private static XLWorkbook OpenImportWorkbook(Stream excel)
+    {
+        try
+        {
+            return new XLWorkbook(excel);
+        }
+        catch (Exception ex)
+        {
+            throw new CustomerImportFileException("The selected file is not a valid or readable .xlsx workbook. Download the latest template and try again.", ex);
+        }
+    }
+
+    private static List<ImportValidationIssue> ValidateImportRow(
         string company, string contact, string phone1, string email, string countryCode,
-        string country, string phone2, string phone3, string state, string city) =>
-        company.Length > 100 || contact.Length > 100 || email.Length > 100 || countryCode.Length > 10 ||
-        country.Length > 50 || state.Length > 50 || city.Length > 50 ||
-        new[] { phone1, phone2, phone3 }.Any(value => value.Length > 30)
-            ? "One or more fields exceed the allowed length"
-            : null;
+        string country, string phone2, string phone3, string state, string city, string category)
+    {
+        var errors = new List<ImportValidationIssue>();
+        var requiredFields = new (string Name, string Value)[]
+        {
+            ("CompanyName", company),
+            ("ContactPerson", contact),
+            ("Email", email),
+            ("CountryCode", countryCode),
+            ("Country", country),
+            ("Category", category)
+        };
+        var missingFields = requiredFields
+            .Where(field => string.IsNullOrWhiteSpace(field.Value))
+            .Select(field => field.Name)
+            .ToArray();
+        if (missingFields.Length > 0)
+            errors.Add(new("Required fields", string.Join(", ", missingFields), $"Missing mandatory field(s): {string.Join(", ", missingFields)}"));
+
+        if (!string.IsNullOrWhiteSpace(email) && !IsValidEmail(email))
+            errors.Add(new("Email", email, $"Email '{email}' is not in a valid format"));
+
+        AddPhoneError(phone1, "ContactNo1", errors);
+        AddPhoneError(phone2, "ContactNo2", errors);
+        AddPhoneError(phone3, "ContactNo3", errors);
+
+        if (!string.IsNullOrWhiteSpace(category) && !ValidCustomerCategories.Contains(category))
+            errors.Add(new("Category", category, $"Category '{category}' does not exist. Allowed: CORPORATE, LAWFIRM, LAW FIRM, UNIVERSITY, PCT, INDIVIDUAL, MSME"));
+
+        AddLengthError(company, "CompanyName", 100, errors);
+        AddLengthError(contact, "ContactPerson", 100, errors);
+        AddLengthError(email, "Email", 100, errors);
+        AddLengthError(countryCode, "CountryCode", 10, errors);
+        AddLengthError(country, "Country", 50, errors);
+        AddLengthError(phone1, "ContactNo1", 30, errors);
+        AddLengthError(phone2, "ContactNo2", 30, errors);
+        AddLengthError(phone3, "ContactNo3", 30, errors);
+        AddLengthError(state, "State", 50, errors);
+        AddLengthError(city, "City", 50, errors);
+
+        return errors;
+    }
+
+    private static void AddPhoneError(string value, string fieldName, ICollection<ImportValidationIssue> errors)
+    {
+        if (!IsValidPhone(value))
+            errors.Add(new(fieldName, value, $"{fieldName} must contain digits only; received '{value}'"));
+    }
+
+    private static void AddLengthError(string value, string fieldName, int maximumLength, ICollection<ImportValidationIssue> errors)
+    {
+        if (value.Length > maximumLength)
+            errors.Add(new(fieldName, value, $"{fieldName} exceeds {maximumLength} characters (received {value.Length})"));
+    }
+
+    private static int CountRejectedRows(IEnumerable<ImportError> errors) =>
+        errors.Select(error => error.ExcelRow).Distinct().Count();
     private async Task SaveChangesAsync(CancellationToken ct)
     {
         try
@@ -460,7 +551,7 @@ public sealed class CustomerService(AppDbContext db) : ICustomerService
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
         {
-            throw new CustomerConflictException("Customer code, email, or company already exists.");
+            throw new CustomerConflictException("Customer email or company already exists.");
         }
     }
     private static bool IsValidEmail(string email) { try { var value = new MailAddress(email); return value.Address == email && value.Host.Contains('.'); } catch { return false; } }
@@ -482,7 +573,9 @@ public sealed class CustomerService(AppDbContext db) : ICustomerService
         string.Join(' ', value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
     private static string GetDomain(string email) => email[(email.LastIndexOf('@') + 1)..].ToLowerInvariant();
     private static string? NullIfEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-    private static CustomerResponse ToResponse(Customer x) => new(x.Id, x.CustomerCode, x.CompanyName, x.CustomerEmail, x.EmailDomain, x.ContactPerson, x.CustomerContactNumber1, x.CustomerContactNumber2, x.CustomerContactNumber3, x.CountryCode, x.Country, x.State, x.City, x.Category, x.CreatedBy, x.CreatedOn, x.ModifiedBy, x.ModifiedOn);
+    private static CustomerResponse ToResponse(Customer x) => new(x.Id, x.CompanyName, x.CustomerEmail, x.EmailDomain, x.ContactPerson, x.CustomerContactNumber1, x.CustomerContactNumber2, x.CustomerContactNumber3, x.CountryCode, x.Country, x.State, x.City, x.Category, x.CreatedBy, x.CreatedOn, x.ModifiedBy, x.ModifiedOn);
+
+    private sealed record ImportValidationIssue(string Field, string? InvalidValue, string Message);
 
     private sealed record CustomerImportRow(
         int ExcelRow,
@@ -501,3 +594,4 @@ public sealed class CustomerService(AppDbContext db) : ICustomerService
 
 public sealed class CustomerConflictException(string message) : Exception(message);
 public sealed class CustomerValidationException(string message) : Exception(message);
+public sealed class CustomerImportFileException(string message, Exception innerException) : Exception(message, innerException);

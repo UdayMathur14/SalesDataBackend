@@ -17,7 +17,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         customer.ToTable("TBL_EXISTING_CUSTOMER");
         customer.HasKey(x => x.Id);
         customer.Property(x => x.Id).HasColumnName("ID");
-        customer.Property(x => x.CustomerCode).HasColumnName("CUSTOMER_CODE").HasMaxLength(50);
         customer.Property(x => x.CompanyName).HasColumnName("COMPANY_NAME").HasMaxLength(100);
         customer.Property(x => x.CustomerEmail).HasColumnName("CUSTOMER_EMAIL").HasMaxLength(100);
         customer.Property(x => x.EmailDomain).HasColumnName("EMAIL_DOMAIN");
@@ -34,7 +33,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         customer.Property(x => x.CreatedOn).HasColumnName("CREATED_ON");
         customer.Property(x => x.ModifiedBy).HasColumnName("MODIFIED_BY").HasMaxLength(100);
         customer.Property(x => x.ModifiedOn).HasColumnName("MODIFIED_ON");
-        customer.HasIndex(x => x.CustomerCode).IsUnique();
         customer.HasIndex(x => x.CustomerEmail).IsUnique();
 
         var country = modelBuilder.Entity<Country>();
@@ -80,7 +78,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     private static void MapSharedProspectColumns<T>(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<T> entity) where T : class
     {
         entity.Property<int>(nameof(CleanProspect.Id)).HasColumnName("ID");
-        entity.Property<string>(nameof(CleanProspect.CustomerCode)).HasColumnName("CUSTOMER_CODE").HasMaxLength(50);
         entity.Property<string>(nameof(CleanProspect.CompanyName)).HasColumnName("COMPANY_NAME").HasMaxLength(250);
         entity.Property<string>(nameof(CleanProspect.ContactPerson)).HasColumnName("CONTACT_PERSON").HasMaxLength(200);
         entity.Property<string?>(nameof(CleanProspect.CustomerContactNumber1)).HasColumnName("CUSTOMER_CONTACT_NUMBER1").HasMaxLength(30);

@@ -23,7 +23,7 @@ public sealed record SalesLeadRequest(
     SalesImportMode Mode = SalesImportMode.Standard);
 
 public sealed record SalesLeadResponse(
-    int Id, SalesRecordType RecordType, string? CustomerCode, string? CompanyName,
+    int Id, SalesRecordType RecordType, string? CompanyName,
     string? ContactPerson, string? CustomerContactNumber1, string? CustomerContactNumber2,
     string? CustomerContactNumber3, string? CustomerEmail, string? EmailDomain,
     string? CountryCode, string? Country, string? State, string? City, string? Category,

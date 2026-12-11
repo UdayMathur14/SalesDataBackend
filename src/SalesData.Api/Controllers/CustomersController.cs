@@ -50,9 +50,20 @@ public sealed class CustomersController(ICustomerService service) : ControllerBa
     [Consumes("multipart/form-data")]
     public async Task<ActionResult<ImportResult>> Import([FromForm] CustomerImportForm form, CancellationToken ct)
     {
-        if (form.File.Length == 0) return BadRequest("Excel file is empty.");
-        await using var stream = form.File.OpenReadStream();
-        return Ok(await service.ImportAsync(stream, form.Actor, ct));
+        if (form.File.Length == 0)
+            return BadRequest(new ProblemDetails { Title = "Empty Excel file", Detail = "The selected Excel file is empty.", Status = 400 });
+        if (!string.Equals(Path.GetExtension(form.File.FileName), ".xlsx", StringComparison.OrdinalIgnoreCase))
+            return BadRequest(new ProblemDetails { Title = "Invalid file type", Detail = "Only .xlsx Customer Master files are supported.", Status = 400 });
+
+        try
+        {
+            await using var stream = form.File.OpenReadStream();
+            return Ok(await service.ImportAsync(stream, form.Actor, ct));
+        }
+        catch (CustomerImportFileException ex)
+        {
+            return BadRequest(new ProblemDetails { Title = "Invalid Excel file", Detail = ex.Message, Status = 400 });
+        }
     }
 
     [HttpGet("template")]

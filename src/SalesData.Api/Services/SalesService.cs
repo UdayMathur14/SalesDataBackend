@@ -238,8 +238,8 @@ public sealed class SalesService(AppDbContext db) : ISalesService
         var blocked = workbook.Worksheets.Add("Blocked Customers");
         var invalid = workbook.Worksheets.Add("Invalid Customers");
 
-        string[] cleanHeaders = ["Customer Code", "Company Name", "Contact Person", "Email", "Contact Number 1", "Contact Number 2", "Contact Number 3", "Country Code", "Country", "State", "City", "Category", "Created By", "Created On", "Event"];
-        string[] blockedHeaders = ["Customer Code", "Company Name", "Contact Person", "Email", "Contact Number 1", "Contact Number 2", "Contact Number 3", "Country Code", "Country", "State", "City", "Category", "Blocked By", "Blocked Reason", "Created By", "Blocked On", "Released", "Released By", "Released On", "Event"];
+        string[] cleanHeaders = ["Company Name", "Contact Person", "Email", "Contact Number 1", "Contact Number 2", "Contact Number 3", "Country Code", "Country", "State", "City", "Category", "Created By", "Created On", "Event"];
+        string[] blockedHeaders = ["Company Name", "Contact Person", "Email", "Contact Number 1", "Contact Number 2", "Contact Number 3", "Country Code", "Country", "State", "City", "Category", "Blocked By", "Blocked Reason", "Created By", "Blocked On", "Released", "Released By", "Released On", "Event"];
 
         WriteHeaders(clean, cleanHeaders);
         WriteHeaders(blocked, blockedHeaders);
@@ -248,23 +248,23 @@ public sealed class SalesService(AppDbContext db) : ISalesService
         for (var i = 0; i < result.CleanRecords.Count; i++)
         {
             var x = result.CleanRecords[i]; var row = i + 2;
-            clean.Cell(row, 1).Value = x.CustomerCode; clean.Cell(row, 2).Value = x.CompanyName; clean.Cell(row, 3).Value = x.ContactPerson;
-            clean.Cell(row, 4).Value = x.CustomerEmail; clean.Cell(row, 5).Value = x.CustomerContactNumber1; clean.Cell(row, 6).Value = x.CustomerContactNumber2;
-            clean.Cell(row, 7).Value = x.CustomerContactNumber3; clean.Cell(row, 8).Value = x.CountryCode; clean.Cell(row, 9).Value = x.Country;
-            clean.Cell(row, 10).Value = x.State; clean.Cell(row, 11).Value = x.City; clean.Cell(row, 12).Value = x.Category;
-            clean.Cell(row, 13).Value = x.CreatedBy; clean.Cell(row, 14).Value = x.CreatedOn; clean.Cell(row, 15).Value = x.EventName;
+            clean.Cell(row, 1).Value = x.CompanyName; clean.Cell(row, 2).Value = x.ContactPerson; clean.Cell(row, 3).Value = x.CustomerEmail;
+            clean.Cell(row, 4).Value = x.CustomerContactNumber1; clean.Cell(row, 5).Value = x.CustomerContactNumber2; clean.Cell(row, 6).Value = x.CustomerContactNumber3;
+            clean.Cell(row, 7).Value = x.CountryCode; clean.Cell(row, 8).Value = x.Country; clean.Cell(row, 9).Value = x.State;
+            clean.Cell(row, 10).Value = x.City; clean.Cell(row, 11).Value = x.Category; clean.Cell(row, 12).Value = x.CreatedBy;
+            clean.Cell(row, 13).Value = x.CreatedOn; clean.Cell(row, 14).Value = x.EventName;
         }
 
         for (var i = 0; i < result.BlockedRecords.Count; i++)
         {
             var x = result.BlockedRecords[i]; var row = i + 2;
-            blocked.Cell(row, 1).Value = x.CustomerCode; blocked.Cell(row, 2).Value = x.CompanyName; blocked.Cell(row, 3).Value = x.ContactPerson;
-            blocked.Cell(row, 4).Value = x.CustomerEmail; blocked.Cell(row, 5).Value = x.CustomerContactNumber1; blocked.Cell(row, 6).Value = x.CustomerContactNumber2;
-            blocked.Cell(row, 7).Value = x.CustomerContactNumber3; blocked.Cell(row, 8).Value = x.CountryCode; blocked.Cell(row, 9).Value = x.Country;
-            blocked.Cell(row, 10).Value = x.State; blocked.Cell(row, 11).Value = x.City; blocked.Cell(row, 12).Value = x.Category;
-            blocked.Cell(row, 13).Value = x.BlockedBy; blocked.Cell(row, 14).Value = x.BlockReason; blocked.Cell(row, 15).Value = x.CreatedBy;
-            blocked.Cell(row, 16).Value = x.CreatedOn; blocked.Cell(row, 17).Value = x.Released; blocked.Cell(row, 18).Value = x.ReleasedBy;
-            blocked.Cell(row, 19).Value = x.ReleasedOn; blocked.Cell(row, 20).Value = x.EventName;
+            blocked.Cell(row, 1).Value = x.CompanyName; blocked.Cell(row, 2).Value = x.ContactPerson; blocked.Cell(row, 3).Value = x.CustomerEmail;
+            blocked.Cell(row, 4).Value = x.CustomerContactNumber1; blocked.Cell(row, 5).Value = x.CustomerContactNumber2; blocked.Cell(row, 6).Value = x.CustomerContactNumber3;
+            blocked.Cell(row, 7).Value = x.CountryCode; blocked.Cell(row, 8).Value = x.Country; blocked.Cell(row, 9).Value = x.State;
+            blocked.Cell(row, 10).Value = x.City; blocked.Cell(row, 11).Value = x.Category; blocked.Cell(row, 12).Value = x.BlockedBy;
+            blocked.Cell(row, 13).Value = x.BlockReason; blocked.Cell(row, 14).Value = x.CreatedBy; blocked.Cell(row, 15).Value = x.CreatedOn;
+            blocked.Cell(row, 16).Value = x.Released; blocked.Cell(row, 17).Value = x.ReleasedBy;
+            blocked.Cell(row, 18).Value = x.ReleasedOn; blocked.Cell(row, 19).Value = x.EventName;
         }
 
         for (var i = 0; i < result.InvalidRecords.Count; i++)
@@ -274,10 +274,10 @@ public sealed class SalesService(AppDbContext db) : ISalesService
             invalid.Cell(row, 4).Value = x.CustomerNumber; invalid.Cell(row, 5).Value = x.ErrorMessage;
         }
 
-        clean.Column(14).Style.DateFormat.Format = "yyyy-MM-dd HH:mm";
-        blocked.Column(16).Style.DateFormat.Format = "yyyy-MM-dd HH:mm";
-        foreach (var column in new[] { 1, 5, 6, 7, 8 }) clean.Column(column).Style.NumberFormat.Format = "@";
-        foreach (var column in new[] { 1, 5, 6, 7, 8 }) blocked.Column(column).Style.NumberFormat.Format = "@";
+        clean.Column(13).Style.DateFormat.Format = "yyyy-MM-dd HH:mm";
+        blocked.Column(15).Style.DateFormat.Format = "yyyy-MM-dd HH:mm";
+        foreach (var column in new[] { 4, 5, 6, 7 }) clean.Column(column).Style.NumberFormat.Format = "@";
+        foreach (var column in new[] { 4, 5, 6, 7 }) blocked.Column(column).Style.NumberFormat.Format = "@";
         invalid.Column(4).Style.NumberFormat.Format = "@";
 
         FormatResultSheet(clean, cleanHeaders.Length, result.CleanRecords.Count + 1, XLColor.Green);
@@ -446,8 +446,8 @@ public sealed class SalesService(AppDbContext db) : ISalesService
 
     private static CleanProspect ToCleanEntity(ParsedLead x) { var now = DateTime.UtcNow; return new CleanProspect { CompanyName = x.CompanyName, ContactPerson = x.ContactPerson, CustomerContactNumber1 = x.Phone1, CustomerContactNumber2 = x.Phone2, CustomerContactNumber3 = x.Phone3, CustomerEmail = x.Email, EmailDomain = Empty(x.Domain), CountryCode = x.CountryCode, Country = x.Country, State = x.State, City = x.City, Category = x.Category, SalesPersonId = 1, CreatedBy = x.Actor, CreatedOn = now, ModifiedBy = x.Actor, ModifiedOn = now, EventName = x.EventName }; }
     private static BlockedProspect ToBlockedEntity(ParsedLead x, string? blockedBy, string reason) => new() { CompanyName = x.CompanyName, ContactPerson = x.ContactPerson, CustomerContactNumber1 = x.Phone1, CustomerContactNumber2 = x.Phone2, CustomerContactNumber3 = x.Phone3, CustomerEmail = x.Email, EmailDomain = Empty(x.Domain), CountryCode = x.CountryCode, Country = x.Country, State = x.State, City = x.City, Category = x.Category, CreatedBy = x.Actor, CreatedOn = DateTime.UtcNow, BlockedBy = blockedBy, BlockReason = reason, EventName = x.EventName };
-    private static SalesLeadResponse ToResponse(CleanProspect x) => new(x.Id, SalesRecordType.Clean, x.CustomerCode, x.CompanyName, x.ContactPerson, x.CustomerContactNumber1, x.CustomerContactNumber2, x.CustomerContactNumber3, x.CustomerEmail, x.EmailDomain, x.CountryCode, x.Country, x.State, x.City, x.Category, x.CreatedBy, x.CreatedOn, x.SalesPersonId, null, null, null, null, null, x.EventName);
-    private static SalesLeadResponse ToResponse(BlockedProspect x) => new(x.Id, SalesRecordType.Blocked, x.CustomerCode, x.CompanyName, x.ContactPerson, x.CustomerContactNumber1, x.CustomerContactNumber2, x.CustomerContactNumber3, x.CustomerEmail, x.EmailDomain, x.CountryCode, x.Country, x.State, x.City, x.Category, x.CreatedBy, x.CreatedOn, null, x.BlockedBy, x.BlockReason, x.Released, x.ReleasedBy, x.ReleasedOn, x.EventName);
+    private static SalesLeadResponse ToResponse(CleanProspect x) => new(x.Id, SalesRecordType.Clean, x.CompanyName, x.ContactPerson, x.CustomerContactNumber1, x.CustomerContactNumber2, x.CustomerContactNumber3, x.CustomerEmail, x.EmailDomain, x.CountryCode, x.Country, x.State, x.City, x.Category, x.CreatedBy, x.CreatedOn, x.SalesPersonId, null, null, null, null, null, x.EventName);
+    private static SalesLeadResponse ToResponse(BlockedProspect x) => new(x.Id, SalesRecordType.Blocked, x.CompanyName, x.ContactPerson, x.CustomerContactNumber1, x.CustomerContactNumber2, x.CustomerContactNumber3, x.CustomerEmail, x.EmailDomain, x.CountryCode, x.Country, x.State, x.City, x.Category, x.CreatedBy, x.CreatedOn, null, x.BlockedBy, x.BlockReason, x.Released, x.ReleasedBy, x.ReleasedOn, x.EventName);
     private static ImportError ToError(int row, ParsedLead x, string message) => new(row, x.CompanyName, x.Email, x.Phone1, message);
     private static string? Empty(string? x) => string.IsNullOrWhiteSpace(x) ? null : x.Trim();
     private static string DomainOf(string? email, string? stored) => email?.Contains('@') == true ? email[(email.LastIndexOf('@') + 1)..].ToLowerInvariant() : !string.IsNullOrWhiteSpace(stored) && stored != "-" ? stored.Trim().ToLowerInvariant() : "";
