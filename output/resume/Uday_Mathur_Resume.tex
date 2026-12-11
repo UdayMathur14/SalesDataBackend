@@ -1,0 +1,181 @@
+%-------------------------
+% Resume in LaTeX
+% Original template: Gennadii Chursov; based on sb2nov and Jake's Resume.
+% Template license: MIT
+% Content updated for Uday Mathur; original visual format retained.
+%-------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{iftex}
+\ifPDFTeX
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Original template margins.
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\hypersetup{
+  pdftitle={Uday Mathur - Full Stack .NET Developer},
+  pdfauthor={Uday Mathur},
+  pdfsubject={Software development resume}
+}
+
+% Original template commands.
+\newcommand{\resumeItem}[1]{
+  \item\small{{#1 \vspace{-2pt}}}
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeCompanyHeading}[2]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+  \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+  \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in,label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\begin{document}
+
+\begin{center}
+  \textbf{\Huge \scshape UDAY MATHUR} \\ \vspace{1pt}
+  \small \textit{Full Stack .NET Developer} \\
+  8860147759 $|$
+  \href{mailto:udaymathur14@gmail.com}{\underline{udaymathur14@gmail.com}} $|$
+  \href{https://www.linkedin.com/in/udaymathur14/}{\underline{linkedin.com/in/udaymathur14/}} $|$
+  \href{https://github.com/UdayMathur14}{\underline{github.com/UdayMathur14}}
+\end{center}
+
+\section*{Summary}
+Software Developer with nearly 4 years of experience building .NET applications, REST APIs, and database integrations, with Angular frontend experience. Delivered applications from initial development through production deployment, including a Delivery Challan system built from scratch for LG.
+
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0.15in,label={}]
+  \small{\item{
+    \textbf{Languages}{: C\#, SQL, JavaScript} \\[2pt]
+    \textbf{Backend}{: ASP.NET Core Web API/MVC, .NET 6/8/10, EF Core, LINQ, JWT, ASP.NET Web Forms} \\[2pt]
+    \textbf{Frontend}{: Angular, HTML, CSS, jQuery, AJAX} \\[2pt]
+    \textbf{Databases}{: SQL Server, Oracle, MySQL; stored procedures, SQL functions} \\[2pt]
+    \textbf{Developer Tools}{: Git, Visual Studio 2022, VS Code, Postman, Swagger, Jira}
+  }}
+\end{itemize}
+
+\section{Experience}
+\resumeSubHeadingListStart
+  \resumeCompanyHeading
+    {DIVERSE INFOTECH PVT LTD.}{Feb 2024 -- Present}
+  \resumeItemListStart
+    \resumeItem{\textbf{LG, Noida:} Built and published the \textbf{Delivery Challan application} from scratch during a one-year client assignment, using .NET 8 APIs, LINQ, and Oracle.}
+    \resumeItem{\textbf{Ennoble IP} Develop and maintain Title/Publication and Lead Validation applications.}
+    \resumeItem{Independently developed IT asset management using ASP.NET Web Forms (.NET Framework 4.8); maintain sales mailing workflows and resolve application defects.}
+  \resumeItemListEnd
+
+  \resumeCompanyHeading
+    {SAKSHEM IT SOLUTIONS \textnormal{\small(Delhi)}}{Aug 2023 -- Jan 2024}
+  \resumeItemListStart
+    \resumeItem{Developed HRMS and matrimonial features using ASP.NET Core MVC (.NET 6), LINQ, and stored procedures; integrated interfaces using HTML, CSS, jQuery, and AJAX.}
+  \resumeItemListEnd
+
+  \resumeCompanyHeading
+    {ADANI DIGITAL LABS}{Feb 2023 -- Jul 2023}
+  \resumeItemListStart
+    \resumeItem{Developed Food and Beverage APIs for the Adani SuperApp using CQRS for command/query separation; tested API workflows in Postman and debugged application issues.}
+  \resumeItemListEnd
+\resumeSubHeadingListEnd
+
+\section{Projects}
+\resumeSubHeadingListStart
+  \resumeProjectHeading
+    {\textbf{UMS -- Centralized Application Portal} $|$ \emph{.NET 8, SQL Server, Angular, JWT}}{}
+  \resumeItemListStart
+    \resumeItem{Built a portal that lets users launch assigned applications through one URL, with user approvals, role/menu permission mappings, JWT-based API integration, and Excel user uploads.}
+  \resumeItemListEnd
+
+  \resumeProjectHeading
+    {\textbf{Vendor Invoice Management} $|$ \emph{Multi-currency Invoices \& Payments}}{}
+  \resumeItemListStart
+    \resumeItem{Implemented vendor invoice and payment workflows with foreign-currency-to-INR calculations, partial payments, bank-charge allocation, and outstanding-balance tracking.}
+  \resumeItemListEnd
+
+  \resumeProjectHeading
+    {\textbf{HR Management System (HRMS)} $|$ \emph{ASP.NET Core MVC, .NET 6, LINQ}}{}
+  \resumeItemListStart
+    \resumeItem{Developed HR management features with LINQ, stored procedures, and SQL functions for data access, integrating application interfaces with backend business logic.}
+  \resumeItemListEnd
+\resumeSubHeadingListEnd
+
+\section{Education}
+\resumeSubHeadingListStart
+  \resumeSubheading
+    {Maharaja Agrasen Institute of Technology}{Delhi, India}
+    {B.Tech in Information Technology (GPA: 9.3)}{2019 -- 2023}
+\resumeSubHeadingListEnd
+
+\section{Extracurricular Activities}
+\begin{itemize}[leftmargin=0.15in,label={}]
+  \small{\item{
+    Gold Medalist in Basketball \\
+    Model in the Fashion Society
+  }}
+\end{itemize}
+
+\end{document}
+

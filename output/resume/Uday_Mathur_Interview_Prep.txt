@@ -1,0 +1,230 @@
+UDAY MATHUR - .NET + ANGULAR FULL STACK INTERVIEW PREPARATION
+
+YOUR STRONGEST POSITIONING
+
+Lead with the LG Delivery Challan application: one year working with LG in Noida,
+development from scratch, .NET APIs and Oracle integration, publishing, and live
+business users. This is a complete delivery story. Be precise about your own
+work, the team's work, and how the application actually behaved.
+
+The resume retains your confirmed job titles and dates, including Diverse
+Infotech from February 2024 to Present. It preserves your original LaTeX
+template and includes UMS, Title & Publication Management, and HRMS as three
+selected projects. Backend delivery is emphasized, with concise Angular coverage.
+The 3+ years summary follows your confirmed timeline beginning in February 2023.
+It does not add user counts, performance percentages, or unverified features.
+
+Before applying, check the email and profile links, the exact employer spelling,
+and whether each named project can be discussed externally. The UMS stack and
+feature wording are grounded in Angular source plus published .NET dependency
+and assembly metadata. Central application access through one URL does not,
+by itself, establish comprehensive single sign-on.
+
+60-SECOND INTRODUCTION - PRACTICE IN YOUR OWN WORDS
+
+"Hi, I'm Uday Mathur, a full stack .NET developer with over three years of
+experience building APIs and business applications using C#, ASP.NET Core,
+Angular, SQL Server, and Oracle. At Diverse
+Infotech, I worked with LG in Noida for a year, where I built a Delivery Challan
+application from scratch and published it for live use by business users. My
+work included .NET APIs and Oracle database operations. I also independently
+developed an IT asset management application using ASP.NET Web Forms and worked
+on sales mailing management. Another project is UMS, an Angular and .NET portal
+for centralized application access, user approvals, role mappings, and menu
+permissions. I'm looking for a .NET and Angular role where I can take
+responsibility for complete application
+workflows and build on this delivery experience."
+
+YOUR MAIN PROJECT STORY: LG DELIVERY CHALLAN
+
+Prepare a two-minute explanation covering:
+
+1. Business problem: What process needed the application? Who used it?
+2. Workflow: Trace one real user's actions from start to completion.
+3. Your contribution: Which screens, APIs, queries, validations, and publishing
+   steps did you personally handle? What did teammates handle?
+4. Request flow: Explain an actual request, service logic, Oracle operations,
+   and response. Draw the flow without looking at the code.
+5. Difficult issue: Describe a real defect, how you reproduced it, what evidence
+   identified the cause, your fix, and how you verified it.
+6. Publishing: Explain the actual hosting environment, configuration, database
+   changes, deployment steps, and checks after publishing.
+7. Outcome: Explain what users could do after delivery. Use real feedback or
+   measured results when available; a working live workflow is a valid outcome.
+
+Likely follow-up questions:
+- What validations and business rules did you implement?
+- Did any operation change several tables? How were partial failures handled?
+- What happened if a user submitted the same request twice?
+- How were challan numbers generated, if your workflow generated them?
+- What happened when two users worked on the same record?
+- What did you log, and how did you investigate issues after publishing?
+- What did authentication and authorization actually look like?
+- How did users approve the final behavior, and what would you improve now?
+
+If a feature was absent, explain that directly, then describe how you would
+design it. Keep implemented behavior separate from proposed improvements.
+
+UMS STORY
+
+Verified stack: Angular 17, TypeScript, RxJS, Bootstrap, ASP.NET Core 8,
+Entity Framework Core, SQL Server, and JWT-related token components.
+
+Prepare these specific flows from the actual application:
+- Login response to the dashboard's assigned application list.
+- Launching an application with its application ID and token handoff.
+- HTTP interceptor attaching the Bearer access token to API requests.
+- User signup approval with application assignment.
+- Reactive forms for users, roles, application/menu and permission mappings.
+- Domain/application mapping and multipart Excel user uploads.
+
+Explain what UMS stands for and your personal contribution to each flow. Be
+ready to discuss token expiry, storage, handoff, and server-side permission
+checks without claiming unverified behavior. The local backend folder contains
+published DLLs, so dependency/type metadata does not prove every control flow.
+Frontend route guards also do not establish server-side authorization.
+
+A useful improvement discussion is how to avoid token exposure through URL
+query parameters and how to consistently enforce application permissions.
+Describe this as a design improvement unless you have already implemented it.
+
+Prepare a small before/after example: how a user accessed applications before
+UMS, and the exact steps after UMS. Explain one implementation challenge and
+your solution. Do not invent application counts or time savings.
+
+OTHER STORIES TO HAVE READY
+
+- IT asset management: one complete asset workflow, the pages and tables you
+  handled, and a maintenance issue you resolved.
+- Sales mailing management: one real defect or change, your investigation,
+  fix, and verification. Describe scheduling or retries only if implemented.
+- Adani: one Food and Beverage API and the actual command/query separation.
+- MVC work: one feature traced from HTML/jQuery/AJAX to controller and database.
+
+TITLE & PUBLICATION MANAGEMENT STORY
+
+The local backend implements title records linked to invoice numbers, code
+references, and financial years, plus publication records with original and
+amended titles. Its stack is ASP.NET Core 10, EF Core, SQL Server, and ClosedXML.
+
+Prepare to explain:
+- Why Excel uploads have a preview step and a separate commit step.
+- How duplicate checks work and why conflicts must be rechecked on commit.
+- When an invoice-linked title goes into approval, and how decisions are stored.
+- How original and amended publication titles are represented.
+- How filtering, exports, and read-cache invalidation work in the actual code.
+- Your own contribution and whether the current version has been published.
+
+HRMS PROJECT BOUNDARY
+
+The resume describes the HR management features, MVC development, LINQ,
+stored procedures, and SQL functions from your supplied experience. Prepare
+one concrete HRMS feature you built. Do not add payroll, attendance, leave,
+or other modules unless they were part of that specific application. The
+original separate leave API project should not automatically be merged into HRMS.
+
+TECHNICAL QUESTIONS TO PRACTICE
+
+C# / LINQ
+- Interfaces versus abstract classes; collections and equality.
+- async/await, Task, exceptions, disposal, and CancellationToken.
+- IEnumerable<T> versus IQueryable<T>; deferred execution and ToList().
+- Filtering, grouping, joining, projection, and avoiding repeated enumeration.
+
+ASP.NET CORE
+- Middleware order, routing, controllers, DTOs, and request validation.
+- Transient, scoped, and singleton services; why DbContext is normally scoped.
+- 400, 401, 403, 404, 409, and 500: give a suitable API example for each.
+- Exception handling, logging, configuration, authentication and authorization.
+
+ANGULAR
+- Components, services, routing, lifecycle hooks, and dependency injection.
+- Reactive Forms, FormGroup/FormArray, validators, and nested permission forms.
+- Observables, subscriptions, switchMap, and HTTP error handling.
+- HTTP interceptors versus route guards; which responsibilities belong on
+  the server even when the frontend hides an action.
+- Explain UMS dashboard rendering, API service calls, and application launch.
+
+SQL / ORACLE
+- INNER and LEFT JOIN, GROUP BY/HAVING, CTEs, and window functions.
+- Duplicate detection, latest record per group, and ranking with ties.
+- Indexes, execution plans, parameterized queries, and transaction boundaries.
+- Race conditions, unique constraints, isolation, and concurrent updates.
+
+WEB FORMS / DESIGN
+- Page lifecycle, IsPostBack, ViewState versus Session, and control binding.
+- CQRS: show one command and one query from your actual work.
+- SOLID and Clean Architecture: explain only patterns you can demonstrate.
+
+FIVE SHORT ANSWER ANCHORS
+
+1. Async/await
+   Awaiting asynchronous I/O can release the request thread while waiting.
+   It does not automatically create a new thread or speed up CPU-heavy code.
+   Avoid blocking asynchronous work with .Result or .Wait().
+   Reference: Microsoft ASP.NET Core best practices
+   https://learn.microsoft.com/en-us/aspnet/core/fundamentals/best-practices?view=aspnetcore-10.0
+
+2. Dependency injection
+   Transient creates an instance when resolved. Scoped shares an instance
+   within a scope, normally one HTTP request. Singleton shares an instance
+   across the application's service provider lifetime. Do not capture a scoped
+   DbContext in a singleton; it is not safe for concurrent use.
+   Reference: Microsoft dependency injection documentation
+   https://learn.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection?view=aspnetcore-10.0
+
+3. LINQ and data loading
+   IQueryable carries expressions that a provider may translate into SQL.
+   IEnumerable exposes iteration. Deferred work executes when enumerated;
+   ToList materializes the results. Keep filtering and projection in the
+   database when appropriate, and fetch only necessary rows and columns.
+   Reference: Microsoft EF Core efficient querying
+   https://learn.microsoft.com/en-us/ef/core/performance/efficient-querying
+
+4. Slow queries
+   Reproduce with representative data; inspect the SQL and execution plan.
+   Check filters, joins, row counts, round trips, and index suitability.
+   An index costs storage and write maintenance. Measure before and after
+   instead of claiming that any added index guarantees an improvement.
+   Reference: Microsoft EF Core efficient querying
+   https://learn.microsoft.com/en-us/ef/core/performance/efficient-querying
+
+5. CQRS
+   Separate commands that change state from queries that read it. The models
+   can share a database. CQRS does not require event sourcing or a message
+   broker. Explain your own implementation and why the structure was useful.
+   Reference: Microsoft Azure Architecture Center, CQRS pattern
+   https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs
+
+14-DAY PRACTICE PLAN: 60-90 MINUTES PER DAY
+
+Use about 20 minutes for concepts, 30-40 for coding/SQL, and 15-20 explaining
+answers aloud. Record yourself occasionally to spot vague explanations.
+
+Day 1:  Read every resume line. Record your introduction; verify your claims.
+Day 2:  Draw the Delivery Challan request flow and explain your contribution.
+Day 3:  Practice C# collections, interfaces, exceptions, and string problems.
+Day 4:  Practice async/await, cancellation, and dependency injection lifetimes.
+Day 5:  Practice LINQ plus an Angular form with validation and an API service.
+Day 6:  Solve SQL joins, duplicate detection, and latest-record queries.
+Day 7:  Practice indexes, transactions, and a concurrent challan scenario.
+Day 8:  Review API validation, status codes, middleware, and error handling.
+Day 9:  Explain Web Forms lifecycle and one IT asset management workflow.
+Day 10: Explain UMS, Reactive Forms, RxJS, HTTP interceptors, and its user flow.
+Day 11: Prepare the deployment story and two real debugging stories.
+Day 12: Explain Adani CQRS; complete one C# and one SQL exercise under time.
+Day 13: Run a mock: introduction, project, follow-ups, C#, and SQL.
+Day 14: Fix weak answers and tailor the resume to one real job description.
+
+MEANINGFUL RESUME UPGRADES WHEN YOU HAVE EVIDENCE
+
+Possible facts to collect: number of business users, applications in UMS,
+endpoints you owned, real deployment responsibilities, actual support issues
+resolved, or measured processing time. Keep only figures you can explain and
+substantiate. Use approximate numbers only when you know the basis.
+
+Tailor the headline and skill order to each role. The current version includes
+your confirmed Angular work. For backend openings, put API and database work
+first; for full-stack openings, discuss the Angular integration in equal depth.
+List certifications when their exact titles and issuers are available. Keep
+the main resume to one page and retain the actual employment titles.

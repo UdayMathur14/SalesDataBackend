@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using SalesData.Api.Contracts;
 using SalesData.Api.Services;
@@ -10,8 +11,17 @@ public sealed class CustomersController(ICustomerService service) : ControllerBa
 {
     [HttpGet]
     [ProducesResponseType<PagedResult<CustomerResponse>>(StatusCodes.Status200OK)]
-    public Task<PagedResult<CustomerResponse>> Search([FromQuery] string? search, [FromQuery] string? category, [FromQuery] string? country, [FromQuery] int page = 1, [FromQuery] int pageSize = 50, CancellationToken ct = default) =>
-        service.SearchAsync(search, category, country, page, pageSize, ct);
+    public Task<PagedResult<CustomerResponse>> Search(
+        [FromQuery] string? search,
+        [FromQuery] string? companyName,
+        [FromQuery] string? email,
+        [FromQuery] string? category,
+        [FromQuery] string? country,
+        [FromQuery] bool showAll = false,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50,
+        CancellationToken ct = default) =>
+        service.SearchAsync(search, companyName, email, category, country, showAll, page, pageSize, ct);
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<CustomerResponse>> Get(int id, CancellationToken ct) =>
@@ -22,6 +32,7 @@ public sealed class CustomersController(ICustomerService service) : ControllerBa
     {
         try { var created = await service.CreateAsync(request, ct); return CreatedAtAction(nameof(Get), new { id = created.Id }, created); }
         catch (CustomerConflictException ex) { return Conflict(new ProblemDetails { Title = "Duplicate customer", Detail = ex.Message, Status = 409 }); }
+        catch (CustomerValidationException ex) { return BadRequest(new ProblemDetails { Title = "Invalid customer", Detail = ex.Message, Status = 400 }); }
     }
 
     [HttpPut("{id:int}")]
@@ -29,6 +40,7 @@ public sealed class CustomersController(ICustomerService service) : ControllerBa
     {
         try { return await service.UpdateAsync(id, request, ct) is { } updated ? Ok(updated) : NotFound(); }
         catch (CustomerConflictException ex) { return Conflict(new ProblemDetails { Title = "Duplicate customer", Detail = ex.Message, Status = 409 }); }
+        catch (CustomerValidationException ex) { return BadRequest(new ProblemDetails { Title = "Invalid customer", Detail = ex.Message, Status = 400 }); }
     }
 
     [HttpDelete("{id:int}")]
@@ -45,10 +57,23 @@ public sealed class CustomersController(ICustomerService service) : ControllerBa
 
     [HttpGet("template")]
     public IActionResult Template() => File(service.BuildTemplate(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "CustomerTemplate.xlsx");
+
+    [HttpGet("export")]
+    public async Task<IActionResult> Export(
+        [FromQuery] string? companyName,
+        [FromQuery] string? email,
+        [FromQuery] string? category,
+        [FromQuery] string? country,
+        CancellationToken ct)
+    {
+        var file = await service.ExportAsync(companyName, email, category, country, ct);
+        return File(file, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"CustomerMaster-{DateTime.UtcNow:yyyyMMdd-HHmm}.xlsx");
+    }
 }
 
 public sealed class CustomerImportForm
 {
     public required IFormFile File { get; init; }
+    [Required, StringLength(100)]
     public required string Actor { get; init; }
 }

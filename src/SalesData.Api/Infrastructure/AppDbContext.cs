@@ -25,7 +25,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         customer.Property(x => x.CustomerContactNumber1).HasColumnName("CUSTOMER_CONTACT_NUMBER1").HasMaxLength(30);
         customer.Property(x => x.CustomerContactNumber2).HasColumnName("CUSTOMER_CONTACT_NUMBER2").HasMaxLength(30);
         customer.Property(x => x.CustomerContactNumber3).HasColumnName("CUSTOMER_CONTACT_NUMBER3").HasMaxLength(30);
-        customer.Property(x => x.CountryCode).HasColumnName("COUNTRY_CODE");
+        customer.Property(x => x.CountryCode).HasColumnName("COUNTRY_CODE").HasMaxLength(10);
         customer.Property(x => x.Country).HasColumnName("COUNTRY").HasMaxLength(50);
         customer.Property(x => x.State).HasColumnName("STATE").HasMaxLength(50);
         customer.Property(x => x.City).HasColumnName("CITY").HasMaxLength(50);

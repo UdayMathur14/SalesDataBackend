@@ -4,16 +4,16 @@ namespace SalesData.Api.Contracts;
 
 public sealed record CustomerRequest(
     [Required, MaxLength(50)] string CustomerCode,
-    [Required, MaxLength(250)] string CompanyName,
-    [Required, EmailAddress, MaxLength(320)] string CustomerEmail,
-    [Required, MaxLength(200)] string ContactPerson,
+    [Required, MaxLength(100)] string CompanyName,
+    [Required, EmailAddress, MaxLength(100)] string CustomerEmail,
+    [Required, MaxLength(100)] string ContactPerson,
     [MaxLength(30)] string? CustomerContactNumber1,
     [MaxLength(30)] string? CustomerContactNumber2,
     [MaxLength(30)] string? CustomerContactNumber3,
     [Required, MaxLength(10)] string CountryCode,
-    [Required, MaxLength(100)] string Country,
-    [MaxLength(100)] string? State,
-    [MaxLength(100)] string? City,
+    [Required, MaxLength(50)] string Country,
+    [MaxLength(50)] string? State,
+    [MaxLength(50)] string? City,
     [Required, MaxLength(50)] string Category,
     [Required, MaxLength(100)] string Actor);
 

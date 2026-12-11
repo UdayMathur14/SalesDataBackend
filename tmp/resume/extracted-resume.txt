@@ -1,0 +1,43 @@
+UDAY MATHUR
+Full Stack .NET Developer
+8860147759 | udaymathur14@gmail.com | linkedin.com/in/udaymathur14/ | github.com/UdayMathur14
+Summary
+Full Stack .NET Developer with 3+ years of experience building REST APIs and business applications using
+C#, ASP.NET Core, SQL Server, and Oracle, with Angular frontend experience. Built and published LG’s
+Delivery Challan application from scratch during a one-year client assignment in Noida.
+Technical Skills
+Languages: C#, SQL, TypeScript, JavaScript
+Backend: ASP.NET Core Web API/MVC, .NET 6/8/10, EF Core, LINQ, JWT, ASP.NET Web Forms
+F rontend: Angular, HTML, CSS, jQuery, AJAX
+Databases: SQL Server, Oracle, MySQL; stored procedures, SQL functions
+Developer T ools: Git, Visual Studio 2022, VS Code, Postman, Jira
+Experience
+Junior Software Developer Feb 2024 – Present
+DIVERSE INFOTECH PVT. LTD. Gurugram, India
+• Built and published LG’s Delivery Challan application from scratch during a one-year client assignment in
+Noida, delivering a live system used by business users.
+• Developed .NET 8 REST APIs with LINQ and Oracle database integration for delivery challan workflows.
+• Independently developed and maintained an IT asset management application using ASP.NET Web Forms (.NET
+Framework 4.8); maintained sales mailing workflows and resolved application defects.
+F ull Stack Dot Net Developer (MVC) Aug 2023 – Jan 2024
+SAKSHEM IT SOLUTIONS Delhi, India
+• Developed HRMS and matrimonial application features using ASP.NET Core MVC (.NET 6).
+• Implemented LINQ queries, stored procedures, and SQL functions; integrated interfaces using HTML, CSS, jQuery,
+and AJAX.
+Backend Developer (.NET Core) Feb 2023 – Jul 2023
+ADANI DIGITAL LABS Gurugram, India
+• Developed Food and Beverage APIs for the Adani SuperApp using C# and ASP.NET Core.
+• Applied CQRS for command/query separation; tested APIs in Postman and debugged application issues.
+Projects
+UMS – Centralized Application Portal | .NET 8, SQL Server, Angular, JWT
+• Built centralized application access, user approvals, and role/application/menu permission mappings with .NET
+APIs and Angular; integrated token-based requests and Excel user uploads through a common portal.
+Title & Publication Management | .NET 10, EF Core, SQL Server, ClosedXML
+• Developed APIs for title records and amendments with filtered search and Excel import/export; implemented
+preview-before-save validation, duplicate checks, and approval workflows for invoice-linked title conflicts.
+HR Management System (HRMS) | ASP.NET Core MVC, .NET 6, LINQ
+• Developed HR management features and data access using LINQ, stored procedures, and SQL functions,
+connecting application interfaces with backend business logic.
+Education
+Maharaja Agrasen Institute of T echnology Delhi, India
+B.Tech in Information Technology (GPA: 9.3) 2019 – 2023

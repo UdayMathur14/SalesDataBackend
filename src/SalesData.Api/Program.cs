@@ -31,12 +31,9 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseMiddleware<RequestCancellationMiddleware>();
 app.UseCors("Frontend");
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-    app.MapGet("/", () => Results.Redirect("/swagger"));
-}
+app.UseSwagger();
+app.UseSwaggerUI();
+app.MapGet("/", () => Results.Redirect("/swagger"));
 if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
 app.MapControllers();
 app.Run();
